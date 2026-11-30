@@ -958,7 +958,9 @@ def ld_json(obj) -> str:
 
 def construir(sitio: Sitio, out: Path) -> None:
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html", "xml"]),
-                      trim_blocks=True, lstrip_blocks=True)
+                      trim_blocks=True, lstrip_blocks=True,
+                      # 30-nov-2026: SERVIR trae "—" en algunas bases y verificar() lo prohíbe (Chamba no publicaba)
+                      finalize=lambda v: v.replace("—", "-") if isinstance(v, str) else v)
     css = minificar_css((HERE / "static" / "estilos.css").read_text(encoding="utf-8-sig"))
     deps_count = sorted(((DEPARTAMENTOS.get(k.upper(), None) or v[0]["dep_txt"], k, len(v))
                          for k, v in sitio.por_dep.items()), key=lambda x: x[0])
