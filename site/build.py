@@ -38,6 +38,29 @@ BASE_URL = os.environ.get("CHAMBA_SITE_URL") or "https://chambearhoy.toca.pe"  #
 CONTACTO = os.environ.get("CHAMBA_CONTACTO") or "3b3n3z3r333@gmail.com"  # correo público de contacto
 ADSENSE = os.environ.get("CHAMBA_ADSENSE", "")  # p. ej. "ca-pub-1234567890123456" (tu cuenta de AdSense)
 GOATCOUNTER = os.environ.get("CHAMBA_GOATCOUNTER", "")  # p. ej. "misitio" si tu panel es misitio.goatcounter.com
+# ---- Quién hace el sitio. Chamba al Toque es una herramienta gratuita de toca.pe: se menciona de forma discreta
+#      en el pie, el menú lateral, /acerca/ y los datos estructurados. Los enlaces llevan utm para medir visitas.
+CREADOR = {
+    "nombre": "toca.pe", "url": "https://toca.pe/", "que": "agencia de diseño web y marketing digital en Perú",
+    "contacto": "https://toca.pe/contacto/",  # botón "Cotiza gratis"
+    "servicios": [  # (nombre, enlace) en el bloque de la portada
+        ("Páginas web", "https://toca.pe/servicios/paginas-web/"),
+        ("Tiendas online con Yape y Plin", "https://toca.pe/servicios/tiendas-online/"),
+        ("Marketing digital", "https://toca.pe/servicios/marketing-digital/"),
+        ("CRM a medida", "https://toca.pe/servicios/crm/"),
+    ],
+}
+OTRAS_HERRAMIENTAS = [  # otras herramientas gratis de toca.pe (pie y /acerca/)
+    ("Licitaciones del Estado", "https://licitarhoy.toca.pe/", "procesos de contratación pública al día"),
+    ("Cortes de luz programados", "https://cortehoy.toca.pe/", "cortes de luz por distrito"),
+]
+
+
+def enlace_creador(url: str, lugar: str) -> str:
+    """Enlace a un sitio de toca.pe con utm, para ver en su analítica cuántos llegan desde Chamba al Toque."""
+    return f"{url}?utm_source=chambearhoy&utm_medium=referral&utm_campaign={lugar}"
+
+
 # ---- Imágenes de cada sección. Son ilustraciones propias (SVG livianos que cambian solos al modo oscuro).
 #      Para usar una foto: guárdala en site/static/img/ y cambia la ruta aquí. Medida recomendada 960×600
 #      (proporción 8:5), en .webp o .jpg de menos de 120 KB. Borra una línea para quitar esa imagen.
@@ -1024,7 +1047,8 @@ def construir(sitio: Sitio, out: Path) -> None:
         url=sitio.url, abs=sitio.abs, anio=sitio.anio, ld_json=ld_json, miles=miles, plural=plural,
         fecha_larga=fecha_larga, fecha_corta=fecha_corta, soles=soles, departamentos=departamentos, temas=sitio.temas,
         carreras=sitio.carreras,
-        css_ruta=css_ruta, js_ruta=js_ruta, contacto=CONTACTO, fuente_url=FUENTE_URL, practicas_url=PRACTICAS_URL, hoy=sitio.hoy.isoformat(), imagen=IMAGENES.get, foto=foto, clave_de=clave_de,
+        css_ruta=css_ruta, js_ruta=js_ruta, contacto=CONTACTO, fuente_url=FUENTE_URL, practicas_url=PRACTICAS_URL, hoy=sitio.hoy.isoformat(), imagen=IMAGENES.get, foto=foto, creador=CREADOR, otras_herramientas=OTRAS_HERRAMIENTAS,
+        enlace_creador=enlace_creador, clave_de=clave_de,
         total_practicas=len(sitio.practicas), adsense=ADSENSE, goatcounter=GOATCOUNTER, hubs=sitio.hubs,
         actualizado_txt=f"{fecha_larga(actualizado.date().isoformat())}, {actualizado:%H:%M}",
         actualizado_corto=fecha_corta(actualizado.date().isoformat()),
@@ -1109,12 +1133,15 @@ def construir(sitio: Sitio, out: Path) -> None:
         {"@context": "https://schema.org", "@type": "WebSite", "name": "Chamba al Toque",
          "alternateName": "Chamba al Toque: convocatorias CAS y trabajos en el Estado",
          "url": sitio.abs("/"), "inLanguage": "es-PE",
+         "creator": {"@type": "Organization", "name": CREADOR["nombre"], "url": CREADOR["url"]},
          # Búsqueda interna: ayuda a Bing y a los asistentes a entender cómo buscar en el sitio
          "potentialAction": {"@type": "SearchAction",
                              "target": {"@type": "EntryPoint", "urlTemplate": sitio.abs("/buscar/") + "?q={search_term_string}"},
                              "query-input": "required name=search_term_string"}},
         {"@context": "https://schema.org", "@type": "Organization", "name": "Chamba al Toque",
          "url": sitio.abs("/"), "logo": sitio.abs("/img/logo-512.png"),
+         "parentOrganization": {"@type": "Organization", "name": CREADOR["nombre"], "url": CREADOR["url"],
+                                "description": CREADOR["que"].capitalize()},
          "description": "Convocatorias de trabajo del Estado peruano con sueldo, requisitos y fecha límite, "
                         "a partir de los datos públicos de Talento Perú (SERVIR)."},
     ]
@@ -1563,7 +1590,8 @@ def construir(sitio: Sitio, out: Path) -> None:
         escribir(f"/{p['slug']}/", f"info/{p['slug']}.html", p["indexable"], p["lastmod"],
                  despues=lambda h, p=p, rel=relacionadas: G.enriquecer(
                      h, es_guia=es_guia(p), fecha_txt=fecha_larga(p["lastmod"]), relacionadas=rel, url=sitio.url,
-                     imagen=IMAGENES.get(f"/{p['slug']}/"), foto=foto(p["slug"])),
+                     imagen=IMAGENES.get(f"/{p['slug']}/"), foto=foto(p["slug"]),
+                     lateral=str(env.get_template("_toca.html").module.promo("guia", "lateral"))),
                  titulo=p["title"].format(anio=sitio.anio), h1=p["h1"], descripcion=p["desc"],
                  migas=[("Inicio", "/"), (p["h1"], None)], ld=[])
 
@@ -1662,6 +1690,7 @@ def llms_txt(sitio: Sitio) -> str:
 > Talento Perú (SERVIR) y actualizadas dos veces al día. Hoy hay {miles(len(sitio.vigentes))} convocatorias
 > vigentes en {miles(len(sitio.por_entidad))} entidades. Cada convocatoria tiene su propia página con sueldo,
 > requisitos, fecha límite y el enlace oficial para postular. Postular es gratis: el sitio no cobra ni pide datos.
+> Es una herramienta gratuita de {CREADOR["nombre"]} ({CREADOR["url"]}), {CREADOR["que"]}.
 
 Cada página de convocatoria (/oferta/<cargo-entidad-N.°>/) empieza con un resumen de una línea
 (cargo, entidad, lugar, sueldo, requisito principal y fecha límite) y trae datos estructurados

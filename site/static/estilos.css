@@ -901,3 +901,67 @@ img{max-width:100%;height:auto}
 /* Guías: foto dentro del contenido */
 .g-foto{margin:0 0 var(--e5)}
 .g-foto img{display:block}.g-foto img,.g-foto.espacio-foto{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px}
+
+/* ===== v20: crédito discreto a toca.pe (CREADOR y OTRAS_HERRAMIENTAS en build.py) ===== */
+.toca-marca{font-weight:800;letter-spacing:-.01em}.toca-marca b{color:#d9650a;font-weight:800}
+.pz .toca-marca b{color:#ff8a1f}
+.pz-toca{display:grid;gap:var(--e3);align-items:center;margin:0 0 var(--e5);padding:var(--e4);border:1px solid var(--oscuro-borde-fuerte);border-radius:18px;background:var(--oscuro-caja)}
+@media(min-width:1000px){.pz-toca{grid-template-columns:minmax(0,1fr) auto;padding:var(--e4) var(--e5)}}
+.pz-toca-txt{display:flex;align-items:center;gap:var(--e3);margin:0;color:var(--oscuro-texto);line-height:1.5}
+.pz .pz-toca-marca{flex:none;display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:12px;background:#ff8a1f1a;border:1px solid #ff8a1f40;color:#fff;font-size:1.05rem;text-decoration:none;transition:background-color .2s}
+.pz .pz-toca-marca:hover{background:#ff8a1f33}
+.pz-toca-otras{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+.pz .pz-toca-otras a{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border:1px solid var(--oscuro-borde-fuerte);border-radius:var(--r-pill);color:var(--oscuro-texto);font-size:.85rem;text-decoration:none;transition:color .15s,border-color .15s}
+.pz .pz-toca-otras a:hover{color:#fff;border-color:#ff8a1f99}
+.pz .pz-toca-otras .pz-toca-ir{color:#ffb370;border-color:#ff8a1f59}
+@media(max-width:599px){.pz-toca-txt{align-items:flex-start;flex-direction:column;gap:var(--e2)}.pz .pz-toca-otras a{min-height:44px}}
+.pz-legal a{text-decoration:underline;text-underline-offset:3px}
+.cajon-toca{margin:var(--e4) 0 0;color:var(--mute);font-size:.85rem;text-align:center}
+.cajon-toca a{color:var(--tinta);text-decoration:none}
+
+/* ===== v21: bloques de toca.pe más visibles (templates/_toca.html) ===== */
+.cab-top-toca{color:#fff;text-decoration:none;font-weight:600}.cab-top-toca .toca-marca b{color:#ff8a1f}
+.cab-top-toca:hover{text-decoration:underline;text-underline-offset:3px}
+.toca-promo{--toca:#ff8a1f;--toca-osc:#d9650a}
+.toca-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:var(--r-pill);background:var(--toca);color:#1a1205;font-weight:800;text-decoration:none;white-space:nowrap;transition:transform .2s,box-shadow .2s,background-color .2s}
+.toca-btn::after{content:"→"}
+.toca-btn:hover{background:#ffa04a;box-shadow:0 10px 24px -10px #ff8a1fb3;transform:translateY(-1px)}
+.toca-btn-borde{background:transparent;border:1px solid #ffffff40;color:#fff}.toca-btn-borde::after{content:none}
+.toca-btn-borde:hover{background:#ffffff14;box-shadow:none}
+.toca-ceja{margin:0 0 var(--e2);font-size:.85rem;font-weight:600}
+.toca-ceja a{text-decoration:none;color:inherit}
+/* Portada: bloque grande */
+.toca-grande{position:relative;display:grid;gap:var(--e5);margin:var(--e7) 0;padding:var(--e6) var(--e5);border-radius:28px;color:#e2e8f0;overflow:hidden;isolation:isolate;
+  background:radial-gradient(70% 90% at 100% 0,#ff8a1f38,transparent 60%),radial-gradient(60% 80% at 0 100%,#c8102e2e,transparent 60%),#0f172a}
+.toca-grande::after{content:"";position:absolute;z-index:-1;right:-60px;bottom:-60px;width:260px;height:260px;background-image:radial-gradient(#ffffff1c 1.5px,transparent 1.5px);background-size:16px 16px}
+@media(min-width:900px){.toca-grande{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:var(--e7);padding:var(--e7)}}
+.toca-grande .toca-ceja{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid #ff8a1f59;border-radius:var(--r-pill);background:#ff8a1f1a;color:#fed7aa}
+.toca-grande .toca-marca{color:#fff}.toca-grande .toca-marca b{color:var(--toca)}
+.toca-grande h2{margin:var(--e3) 0;color:#fff;font-size:clamp(1.5rem,3.2vw,2.2rem);line-height:1.15;max-width:22ch}
+.toca-grande .toca-txt>p:not(.toca-ceja):not(.toca-btns){margin:0 0 var(--e5);color:#cbd5e1;line-height:1.65;max-width:56ch}
+.toca-btns{display:flex;flex-wrap:wrap;gap:var(--e2);margin:0}
+.toca-servicios{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 var(--e4);padding:0}
+.toca-servicios a{display:flex;align-items:center;gap:10px;height:100%;min-height:56px;padding:10px 14px;border:1px solid #ffffff1f;border-radius:16px;background:#ffffff0d;color:#fff;font-weight:600;font-size:.92rem;line-height:1.3;text-decoration:none;transition:background-color .2s,border-color .2s,transform .2s}
+.toca-servicios a:hover{background:#ff8a1f1f;border-color:#ff8a1f80;transform:translateY(-2px)}
+.toca-check{flex:none;width:22px;height:22px;border-radius:50%;background:var(--toca) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4L18 8' fill='none' stroke='%231a1205' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.toca-otras-tit{margin:0 0 var(--e2);color:#94a3b8;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.toca-otras{list-style:none;display:grid;gap:8px;margin:0;padding:0}
+.toca-otras a{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:10px 14px;border-radius:14px;background:#ffffff0a;color:#fff;text-decoration:none;transition:background-color .2s}
+.toca-otras a:hover{background:#ffffff17}
+.toca-otras b{font-size:.92rem}.toca-otras span{color:#94a3b8;font-size:.82rem}
+@media(max-width:599px){.toca-grande{padding:var(--e5) var(--e4);border-radius:22px}.toca-servicios{grid-template-columns:1fr}.toca-btns a{flex:1}}
+/* Ofertas y listados: franja compacta */
+.toca-compacta{display:grid;gap:var(--e3);align-items:center;margin:var(--e6) 0;padding:var(--e4) var(--e5);border:1px solid #ff8a1f4d;border-radius:20px;background:linear-gradient(100deg,#fff7ed,var(--caja) 70%)}
+@media(min-width:760px){.toca-compacta{grid-template-columns:auto minmax(0,1fr) auto}}
+.toca-compacta p{margin:0;color:var(--mute);line-height:1.55}.toca-compacta p b{color:var(--tinta)}
+.toca-sello{display:inline-flex;align-items:center;justify-self:start;min-height:44px;padding:0 16px;border-radius:14px;background:#0f172a;color:#fff;font-size:1.1rem;text-decoration:none}
+.toca-sello .toca-marca b{color:#ff8a1f}
+@media(max-width:759px){.toca-compacta .toca-btn{justify-self:stretch}}
+@media(prefers-color-scheme:dark){.toca-compacta{background:linear-gradient(100deg,#2a1a0a,var(--caja) 70%)}}
+/* Guías: tarjeta en la columna del índice */
+.toca-lateral{margin-top:var(--e4);padding:var(--e4);border-radius:18px;background:radial-gradient(90% 90% at 100% 0,#ff8a1f30,transparent 60%),#0f172a;color:#cbd5e1}
+.toca-lateral .toca-ceja{color:#fff}.toca-lateral .toca-marca b{color:#ff8a1f}
+.toca-lateral p{margin:0 0 var(--e3);font-size:.88rem;line-height:1.5}
+.toca-lateral .toca-btn{width:100%;min-height:42px;font-size:.9rem}
+@media print{.toca-promo{display:none}}
+@media(max-width:1079px){.cab-top-sellos{display:none}}

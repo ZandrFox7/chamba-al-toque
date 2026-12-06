@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_tarjeta.html" import tarjeta %}
+{% from "_toca.html" import promo %}
 {% block contenido %}
 <article class="oferta">
   <p class="o-entidad">{{ o.entidad_txt }}</p>
@@ -39,6 +40,7 @@
 
   <p class="o-fuente">Fuente: <a href="{{ practicas_url }}" rel="noopener">Talento Perú (SERVIR), modalidades formativas</a>.{% if o.inicio_txt %} Publicado el {{ o.inicio_txt }}.{% endif %}{% if o.convocatoria %} Convocatoria N.° {{ o.convocatoria }}.{% endif %}</p>
 </article>
+{{ promo('practica') }}
 
 <section class="bloque">
   <h2>Más prácticas</h2>

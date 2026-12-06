@@ -19,6 +19,7 @@
 </div>
 {% endif %}
 {% endmacro %}
+{% from "_toca.html" import promo %}
 {% block contenido %}
 <article class="oferta">
   {% if o.cerrada %}
@@ -83,6 +84,7 @@
 
   <p class="o-fuente">Fuente: <a href="{{ fuente_url }}" rel="noopener">Talento Perú (SERVIR)</a>, N.° {{ o.id }}. {% if o.inicio_txt %}Publicada el {{ o.inicio_txt }}. {% endif %}Convocatoria {{ o.conv_txt }}. <a href="{{ reportar(o) }}" rel="noopener">Reportar un error o una convocatoria sospechosa</a>.</p>
 </article>
+{{ promo('oferta') }}
 
 <section class="bloque">
   <h2>Más trabajos</h2>
