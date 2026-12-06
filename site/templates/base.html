@@ -33,7 +33,9 @@
 <!doctype html>
 <html lang="es-PE">
 <head>
-<script>document.documentElement.classList.add("js")</script>
+{# "js" activa la interfaz con JavaScript; "intro" muestra la pantalla de entrada al abrir el sitio o al recargar
+   (una vez por visita y no en cada clic; se respeta "reducir movimiento"). Ver _interfaz.html e interfaz.js #}
+<script>(function(d){d.classList.add("js");try{var n=performance.getEntriesByType("navigation")[0];if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&(!sessionStorage.getItem("cat-intro")||(n&&n.type==="reload"))){d.classList.add("intro");sessionStorage.setItem("cat-intro","1")}}catch(e){}})(document.documentElement)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ titulo }}</title>
@@ -79,6 +81,7 @@
 {% endif %}
 </head>
 <body>
+<div class="intro-velo" aria-hidden="true"><div class="intro-logo">{{ logo() }}<i></i></div><p class="intro-nombre">Chamba <span>al Toque</span></p><div class="intro-barra"><b></b></div><p class="intro-sub">Convocatorias del Estado, al día</p></div>
 <div class="cargador" aria-hidden="true"><div class="cargador-barra"></div></div>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 {# Cabecera única: igual en todas las páginas (franja superior, marca, menú, buscador y botón destacado). Sin JS. #}
@@ -89,6 +92,7 @@
   </div>
 </div>
 <header class="cab">
+  <span class="cab-avance" aria-hidden="true"></span>
   <div class="envoltura cab-fila">
     <a class="marca" href="{{ url('/') }}" aria-label="Chamba al Toque, inicio">{{ logo() }}<b>Chamba <span>al Toque</span></b></a>
     <nav class="cab-nav" aria-label="Principal">

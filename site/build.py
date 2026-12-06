@@ -426,6 +426,20 @@ def hash_contenido(o: dict) -> str:
 
 # ---------------------------------------------------------------- modelo
 
+DATOS_CORTOS = ("convocatoria", "departamento", "provincia", "ubicacion", "modo", "condicion", "regimen")
+
+
+def sin_relleno(o: dict) -> dict:
+    """Copia del registro sin los datos cortos que la entidad llenó por llenar ("HHH", "-", "xxx"):
+    así no aparecen páginas como /departamento/hhh/ ni "Convocatoria HHH". Los textos largos
+    (conocimientos, actividades…) se filtran donde se muestran, para avisar qué falta."""
+    o = dict(o)
+    for k in DATOS_CORTOS:
+        if isinstance(o.get(k), str) and T.relleno(o[k]):
+            o[k] = None
+    return o
+
+
 class Sitio:
     def __init__(self, data: dict, state: dict, base_url: str, hoy: date, ahora: datetime):
         self.base_url = base_url.rstrip("/")
@@ -455,7 +469,7 @@ class Sitio:
             if not re.search(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]{3,}", T.limpiar_cargo(o.get("cargo", ""))):
                 self.descartadas += 1
                 continue
-            o = dict(o)
+            o = sin_relleno(o)
             if o.get("sueldo") is not None and not SUELDO_MINIMO_CREIBLE <= o["sueldo"] <= SUELDO_MAXIMO_CREIBLE:
                 o["sueldo"] = None  # "S/ 1": dato mal cargado, se muestra como no indicado
             if (o.get("vacantes") or 0) > VACANTES_MAXIMO_CREIBLE:
@@ -486,7 +500,7 @@ class Sitio:
                 o["cerrada_el"] = min(st["closed_at"], st["snapshot"].get("fin") or st["closed_at"])
                 self.cerradas.append(o)
 
-        orden = lambda o: (o.get("inicio") or "", int(o["id"]))  # noqa: E731
+        orden = lambda o: (o.get("inicio") or "", int(o["id"]) if str(o["id"]).isdigit() else 0)  # noqa: E731
         self.vigentes.sort(key=orden, reverse=True)
 
         # Duplicados de cargo dentro de una entidad: se distinguen con el N° corto.
@@ -598,7 +612,7 @@ class Sitio:
             if firma in firmas:
                 continue
             firmas.add(firma)
-            crudas_p.append(p)
+            crudas_p.append(sin_relleno(p))
         self.practicas = [self.preparar_practica(p) for p in crudas_p
                           if p.get("id") and (not p.get("fin") or p["fin"] >= hoy_iso)
                           and re.search(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]{3,}", p.get("cargo", ""))]
@@ -746,15 +760,28 @@ class Sitio:
         modalidad = (o.get("modalidad") or "").lower()
         p["modalidad_txt"] = ("Prácticas preprofesionales" if "pre" in modalidad else
                               "Prácticas profesionales" if "profesional" in modalidad else "Prácticas")
-        p["carreras_txt"] = [T.nombre_propio(c) for c in o.get("carreras") or []]
+        # "HHH", "SSSS", "xxx": la entidad llenó el campo por llenar. No se muestra, pero se avisa que falta el dato.
+        def solo_relleno(v) -> bool:
+            partes = [v] if isinstance(v, str) else list(v or [])
+            return any((x or "").strip() for x in partes) and all(T.relleno(x) or not (x or "").strip() for x in partes)
+        p["sin_detalle"] = [nombre for k, nombre in (("carreras", "las carreras"), ("conocimientos", "los conocimientos"),
+                                                     ("actividades", "las actividades"), ("formacion", "la formación"))
+                            if solo_relleno(o.get(k))]
+        d = p["sin_detalle"]
+        p["sin_detalle_txt"] = (", ".join(d[:-1]) + " ni " + d[-1]) if len(d) > 1 else "".join(d)
+        for k in ("formacion", "condicion"):
+            if T.relleno(o.get(k)):
+                p[k] = ""
+        p["carreras_txt"] = [T.nombre_propio(c) for c in o.get("carreras") or [] if not T.relleno(c)]
         # Mismas carreras que las ofertas (/carrera/…): "CARRERA TÉCNICA DE ADMINISTRACIÓN" -> administracion
-        p["carrera_slugs"] = T.carreras(" | ".join(o.get("carreras") or []), p["cargo_completo"])
+        p["carrera_slugs"] = T.carreras(" | ".join(c for c in o.get("carreras") or [] if not T.relleno(c)),
+                                        p["cargo_completo"])
         p["dep_slug"] = T.slug(p["dep_txt"])
         p["conocimientos_txt"] = [T.oracion(x.strip(" .")) for c in o.get("conocimientos") or []
-                                  for x in re.split(r"(?:^|\s)¿\s*", c) if x.strip(" .")]
+                                  for x in re.split(r"(?:^|\s)¿\s*", c) if x.strip(" .") and not T.relleno(x)]
         # "¿ apoyar en… ¿ otros…": viñetas mal codificadas en la fuente
         actividades = re.sub(r"\s*¿\s*", " ", o.get("actividades") or "").strip()
-        p["actividades_txt"] = T.oracion(actividades) if actividades else ""
+        p["actividades_txt"] = T.oracion(actividades) if actividades and not T.relleno(actividades) else ""
         p["sueldo_txt"] = soles(p.get("subvencion"))
         p["fin_txt"] = fecha_larga(o.get("fin"))
         p["inicio_txt"] = fecha_larga(o.get("inicio"))

@@ -173,3 +173,21 @@ mirar las capturas, corregir los 3 peores problemas y repetir (máximo 3 rondas)
 ## v21: toca.pe más visible
 - `templates/_toca.html`, macro `promo(lugar, tipo)`: bloque grande oscuro con naranja de toca.pe en la portada (después de las guías: servicios, otras herramientas, "Cotiza gratis"), franja compacta en cada oferta, práctica y listado, y tarjeta bajo el índice de las guías. En la franja superior: "Hecho por toca.pe".
 - Textos, servicios y enlaces en `CREADOR` de build.py; cada bloque manda su `utm_campaign` (portada, oferta, practica, listado, guia, franja, pie, menu, legal, acerca).
+
+## v22: sin video y pasada general de diseño
+- Se quitó el video de YouTube de "Cómo postular a un CAS" (y su imagen, su mención en las ofertas y en Privacidad).
+- Ofertas: encabezado en tarjeta; en computadora, panel fijo a la derecha con sueldo, fecha, lugar y "Ver convocatoria y postular" mientras se leen los requisitos; requisitos como tarjetas; pasos numerados en rojo.
+- Listados: encabezado en tarjeta con franja, sueldo típico en verde, "Actualizado" con punto vivo, "Cierran esta semana" como filas con hover.
+- Efectos (interfaz.js, todo decorativo y respeta "reducir movimiento"): luz que sigue al mouse en tarjetas, secciones que aparecen al bajar, cifras de "Hoy en el Estado" que cuentan, subrayado animado en enlaces.
+
+## v23: datos de relleno y revisión de fallas
+- Algunas entidades llenan campos en Talento Perú solo por llenar ("HHH", "SSSS", "xxx", "---", "prueba"). `textos.relleno()` los detecta y `_vacio()` los trata como dato no indicado: no se muestran y nunca se leen como "no exige" (una experiencia "SSSS" sale "No indicada; revisa las bases", no "Sin experiencia").
+- Prácticas: se quitan las carreras, conocimientos, actividades y formación de relleno, y la página avisa qué no detalla el aviso para que la persona revise la convocatoria completa.
+- Datos cortos de relleno (convocatoria, departamento, provincia, modo, condición, régimen) se limpian al leer los datos (`sin_relleno()` en build.py): ya no se crean páginas como /departamento/hhh/.
+- Probado con ~600 registros con campos vacíos, nulos o de relleno: el sitio se genera sin errores y sin texto basura. El orden de ofertas ya no falla si un N.° no es numérico.
+
+## v24: cabecera de ancho completo, scroll progresivo y pantalla de entrada
+- La página ya no "baja un poco" al recargar. Causas: la animación de entrada de `main` usaba `translateY(6px)` (el navegador restauraba la posición 6 px más abajo) y `scroll-behavior:smooth` animaba la restauración. Ahora la entrada es solo de opacidad y el desplazamiento suave de anclas se activa después de cargar (`html.suave`). La cabecera tiene alto fijo para que nada salte al bajar.
+- Cabecera de ancho completo (se dejó la cápsula de v14): barra blanca translúcida con desenfoque, contenido alineado con la página, menú con subrayado rojo animado en la sección actual y fondo suave al pasar el mouse, sombra al bajar y una barra roja de avance de lectura en el borde inferior (`.cab-avance`, `--avance`).
+- Rueda del mouse: desplazamiento progresivo con inercia (`SUAVIDAD` en interfaz.js; más bajo = más largo), igual de suave a 60/120/144 Hz. Se corta si la persona usa el teclado, la barra o un enlace.
+- Pantalla de entrada (`.intro-velo` en base.html): logo con anillo girando, barra de carga y lema. Sale al abrir el sitio y al recargar, no en cada clic (ahí sigue el cargador de v12); dura ~1 s, nunca más de 3 s aunque falle el JS, y no aparece con "reducir movimiento".
